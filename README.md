@@ -21,7 +21,7 @@ In November 2026 I used Claude (Anthropic's AI coding assistant) to help prepare
   - unlocking the calendar as soon as the chart appears, and ignoring answers for a week that's no longer selected
   - a "Loading song..." placeholder on each row
 
-All of Claude's commits are tagged `Co-Authored-By: Claude` and can be listed with `git log --grep "Co-Authored-By: Claude"`. Everything else in the history is mine.
+All of this work was done in November 2026. Everything else in the history is mine.
 
 ---
 
