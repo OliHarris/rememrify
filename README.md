@@ -53,7 +53,7 @@ The browser never sees the client secret or the access token.
 
 ### Testing
 
-- **Jest + React Testing Library** suite: **46 tests across every component and the entry point**, with each test file next to its component as `*.test.tsx`.
+- **Jest + React Testing Library** suite: **48 tests across every component and the entry point**, with each test file next to its component as `*.test.tsx`.
 - **100% coverage** of statements, branches, functions and lines. `npm run test` prints the coverage report and fails if coverage drops below 100%.
 - **The wiki and Spotify APIs are mocked,** so the suite runs offline with no keys.
 - **What it covers:**

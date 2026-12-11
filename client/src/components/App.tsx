@@ -178,8 +178,13 @@ const App = () => {
               // append to DOM
               tableElement.appendChild(trElement);
               if (content.classList.contains("song-row")) {
-                if (artistColumn === null) {
-                  // song row we can't read: show the message now, as there's nothing to search for
+                // the artist and title just read from this row
+                const hasSongText =
+                  artistArray[artistArray.length - 1] ||
+                  titleArray[titleArray.length - 1];
+                if (artistColumn === null || !hasSongText) {
+                  // song row we can't read, or with empty cells: show the message now,
+                  // as there's nothing to search for
                   tableElement.appendChild(createWrapNoSong());
                 } else {
                   // song row we'll look up: show its loader straight away
@@ -290,12 +295,8 @@ const App = () => {
                 }
 
                 // no artist or title could be read from this row: nothing to search for
-                // (an unreadable row got its "No song found" message when the table was
-                // built; a readable row with empty cells swaps its loader for one now)
+                // (the row got its "No song found" message when the table was built)
                 if (!artist && !title) {
-                  if (hideSongLoader()) {
-                    displayWrapper(createWrapNoSong());
-                  }
                   resolve();
                   return;
                 }
