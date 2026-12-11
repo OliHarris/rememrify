@@ -16,6 +16,7 @@ In November and December 2026 I used Claude (Anthropic's AI coding assistant) to
 
 - **The Jest test suite**, written from my code.
 - **Documentation:** this README's layout, [docs/architecture.md](docs/architecture.md), and the link-preview share card.
+- **Swapping the font:** the bundled Berlingske font isn't licensed for redistribution, so headings now use Georgia.
 - **Four small fixes I asked for:**
   - a 3-line check that limits the Spotify API to track searches
   - unlocking the calendar as soon as the chart appears, and ignoring answers for a week that's no longer selected

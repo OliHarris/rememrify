@@ -203,7 +203,7 @@ h5 {
 
 h1 {
   margin-bottom: 0;
-  font-family: "Berlingske", Tahoma, sans-serif;
+  font-family: Georgia, "Times New Roman", serif;
   font-weight: 400;
   font-size: 28px;
   font-size: 1.75rem;
@@ -221,7 +221,7 @@ h4 {
 }
 
 h2 {
-  font-family: "Berlingske", Tahoma, sans-serif;
+  font-family: Georgia, "Times New Roman", serif;
   font-weight: 700;
   font-size: 22px;
   font-size: 1.375rem;
@@ -230,7 +230,7 @@ h2 {
 
 h3,
 label {
-  font-family: "Berlingske", Tahoma, sans-serif;
+  font-family: Georgia, "Times New Roman", serif;
   /*font-family: 'OpenSans', Tahoma, sans-serif;*/
   font-weight: 700;
   font-size: 17px;
