@@ -160,6 +160,30 @@ describe("App", () => {
       expect(window.location.hash).toBe("#date=13/05/1995");
       await waitForChartLoaded();
     });
+
+    it("reads the URL hash in browsers that can't parse date strings (Safari)", async () => {
+      // Safari gives Invalid Date for strings such as "1995,05,13", so the
+      // week must be built from its numbers instead
+      const RealDate = Date;
+      class SafariDate extends RealDate {
+        constructor(...args: unknown[]) {
+          if (args.length === 1 && typeof args[0] === "string") {
+            super(NaN);
+          } else {
+            super(...(args as [number, number, number]));
+          }
+        }
+      }
+      global.Date = SafariDate as DateConstructor;
+      try {
+        window.location.hash = "#date=13/05/1995";
+        render(<App />);
+        expect(await screen.findByText("13/05/1995")).toBeInTheDocument();
+        await waitForChartLoaded();
+      } finally {
+        global.Date = RealDate;
+      }
+    });
   });
 
   describe("choosing a week", () => {
@@ -315,6 +339,22 @@ describe("App", () => {
       await waitForChartLoaded();
       expect(mockedAxios.post).not.toHaveBeenCalled();
     });
+
+    it("shows a message for a readable row whose artist and title cells are empty", async () => {
+      const songsWithEmptyRow = [mixedSongs[0], { artist: "", title: "" }, mixedSongs[2]];
+      mockedAxios.get.mockResolvedValue(wikiResponse(buildWikiHtml(songsWithEmptyRow)));
+      const { container } = render(<App />);
+      await waitForChartLoaded();
+
+      // nothing to search for, so only the other two rows are looked up
+      const queries = mockedAxios.post.mock.calls.map(([, body]) => spotifyQuery(body));
+      expect(queries).toEqual(["First+ArtistFirst+Song", "Third+ArtistThird+Song"]);
+
+      // it shows the message from the start, instead of "Loading song..."
+      const empty = chartRows(container)[2];
+      expect(within(empty).getByText("No song found on Spotify!")).toBeInTheDocument();
+      expect(empty.querySelector("tr.load-wrapper")).toBeNull();
+    });
   });
 
   describe("Spotify lookups", () => {
@@ -459,6 +499,40 @@ describe("App", () => {
         .forEach((row) =>
           expect(row.querySelectorAll("iframe, .no-song")).toHaveLength(1)
         );
+    });
+
+    it("ignores a chart that arrives after a different week was picked", async () => {
+      // hold the first week's chart until after the week has changed
+      let releaseFirstChart: () => void = () => {};
+      const oldChart = buildWikiHtml([{ artist: "Old Artist", title: "Old Song" }]);
+      mockedAxios.get
+        .mockReturnValueOnce(
+          new Promise((resolve) => (releaseFirstChart = () => resolve(wikiResponse(oldChart))))
+        )
+        .mockResolvedValue(wikiResponse(buildWikiHtml(songs)));
+      mockedAxios.post.mockImplementation((_url, body) =>
+        later(spotifyResponse(`id-${spotifyQuery(body)}`))
+      );
+
+      const { container } = render(<App />);
+      expect(await screen.findByText("Loading Chart...")).toBeInTheDocument();
+
+      // pick the next week while the first week's chart is still loading
+      pickDate.current = new Date(2000, 0, 12);
+      await userEvent.click(screen.getByTestId("flatpickr"));
+      expect(await screen.findByText("08/01/2000")).toBeInTheDocument();
+      await waitForChartLoaded();
+
+      // now let the old week's chart arrive
+      releaseFirstChart();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+
+      // the new week's chart stays on screen, and the old one is never searched for
+      expect(chartRows(container)).toHaveLength(21);
+      expect(screen.queryByText("Old Song")).not.toBeInTheDocument();
+      mockedAxios.post.mock.calls.forEach(([, body]) =>
+        expect(spotifyQuery(body)).not.toContain("Old")
+      );
     });
   });
 
