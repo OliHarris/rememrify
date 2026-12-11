@@ -35,8 +35,10 @@ const App = () => {
         .substring(1)
         .replace("date=", "")
         .split("/");
-      const urlDate = urlHash[2] + "," + urlHash[1] + "," + urlHash[0];
-      return selectWholeWeek([new Date(urlDate)]);
+      // build the date from its numbers: Safari can't read a "yyyy,mm,dd" string
+      return selectWholeWeek([
+        new Date(Number(urlHash[2]), Number(urlHash[1]) - 1, Number(urlHash[0])),
+      ]);
     } else {
       return selectWholeWeek([new Date(2000, 0, 1)]);
     }

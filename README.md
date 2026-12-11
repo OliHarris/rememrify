@@ -12,16 +12,17 @@ This is a rebuild in React and TypeScript of my original project, [rememrify-v1]
 
 I designed and built Rememrify myself: the React and TypeScript app, the chart parsing and data cleaning, the week picker, the visual design and artwork, and the Spotify API on Netlify.
 
-In November 2026 I used Claude (Anthropic's AI coding assistant) to help prepare the project for my portfolio. Claude's contributions are limited to:
+In November and December 2026 I used Claude (Anthropic's AI coding assistant) to help prepare the project for my portfolio. Claude's contributions are limited to:
 
 - **The Jest test suite**, written from my code.
 - **Documentation:** this README's layout, [docs/architecture.md](docs/architecture.md), and the link-preview share card.
-- **Three small fixes I asked for:**
+- **Four small fixes I asked for:**
   - a 3-line check that limits the Spotify API to track searches
   - unlocking the calendar as soon as the chart appears, and ignoring answers for a week that's no longer selected
   - a "Loading song..." placeholder on each row
+  - shared links now open the right week in Safari and on iPhone
 
-All of this work was done in November 2026. Everything else in the history is mine.
+All of this work was done in November and December 2026. Everything else in the history is mine.
 
 ---
 
@@ -52,7 +53,7 @@ The browser never sees the client secret or the access token.
 
 ### Testing
 
-- **Jest + React Testing Library** suite: **45 tests across every component and the entry point**, with each test file next to its component as `*.test.tsx`.
+- **Jest + React Testing Library** suite: **46 tests across every component and the entry point**, with each test file next to its component as `*.test.tsx`.
 - **100% coverage** of statements, branches, functions and lines. `npm run test` prints the coverage report and fails if coverage drops below 100%.
 - **The wiki and Spotify APIs are mocked,** so the suite runs offline with no keys.
 - **What it covers:**

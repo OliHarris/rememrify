@@ -160,6 +160,30 @@ describe("App", () => {
       expect(window.location.hash).toBe("#date=13/05/1995");
       await waitForChartLoaded();
     });
+
+    it("reads the URL hash in browsers that can't parse date strings (Safari)", async () => {
+      // Safari gives Invalid Date for strings such as "1995,05,13", so the
+      // week must be built from its numbers instead
+      const RealDate = Date;
+      class SafariDate extends RealDate {
+        constructor(...args: unknown[]) {
+          if (args.length === 1 && typeof args[0] === "string") {
+            super(NaN);
+          } else {
+            super(...(args as [number, number, number]));
+          }
+        }
+      }
+      global.Date = SafariDate as DateConstructor;
+      try {
+        window.location.hash = "#date=13/05/1995";
+        render(<App />);
+        expect(await screen.findByText("13/05/1995")).toBeInTheDocument();
+        await waitForChartLoaded();
+      } finally {
+        global.Date = RealDate;
+      }
+    });
   });
 
   describe("choosing a week", () => {
